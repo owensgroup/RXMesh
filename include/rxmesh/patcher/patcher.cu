@@ -682,33 +682,33 @@ void Patcher::extract_ribbons(
             vertex_simplices[v].push_back(s);
         }
     }
-
-    std::vector<uint32_t> ribbon;
-    ribbon.reserve(m_num_top_simplices);
+    
+    std::vector<uint32_t> seen_vertex(m_num_vertices, INVALID32);
+    std::vector<uint32_t> seen_simplex(m_num_top_simplices, INVALID32);
     m_ribbon_ext_val.clear();
 
     for (uint32_t p = 0; p < m_num_patches; ++p) {
         const uint32_t p_start = (p == 0) ? 0 : m_patches_offset[p - 1];
         const uint32_t p_end   = m_patches_offset[p];
 
-        ribbon.clear();
-
         for (uint32_t s = p_start; s < p_end; ++s) {
             const uint32_t simplex = m_patches_val[s];
 
             for (uint32_t vertex : simplices[simplex]) {
+                if (seen_vertex[vertex] == p) {
+                    continue;
+                }
+                seen_vertex[vertex] = p;
                 for (uint32_t neighbor : vertex_simplices[vertex]) {
                     if (get_top_simplex_patch_id(neighbor) != p &&
-                        std::find(ribbon.begin(), ribbon.end(), neighbor) ==
-                            ribbon.end()) {
-                        ribbon.push_back(neighbor);
+                        seen_simplex[neighbor] != p) {
+                        seen_simplex[neighbor] = p;
+                        m_ribbon_ext_val.push_back(neighbor);
                     }
                 }
             }
         }
 
-        m_ribbon_ext_val.insert(
-            m_ribbon_ext_val.end(), ribbon.begin(), ribbon.end());
         m_ribbon_ext_offset[p] = static_cast<uint32_t>(m_ribbon_ext_val.size());
     }
 }

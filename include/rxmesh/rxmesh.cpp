@@ -1238,35 +1238,15 @@ void RXMesh::build_single_patch_ltog(
         add_new_face(face_id, local_face_id++);
     }
 
-    // The previous loop over faces should already insert all owned edges and
-    // vertices into `ltog`. However, we still iterate over owned edges and
-    // owned vertices as a safeguard, in case the patcher behavior changes
-    // in the future. At the moment, the patcher marks an edge as owned by
-    // patch P only if at least one of its incident faces is owned by P. Same
-    // thing for vertices
-
-    // add edges owned by this patch
+#ifndef NDEBUG    
     for (uint32_t e = 0; e < m_num_edges; ++e) {
-        // if the edge is owned by this patch but it was not added yet
-        if (m_patcher->get_edge_patch_id(e) == patch_id && !is_edge_added[e]) {
-            m_h_patches_ltog_e[patch_id].push_back(e);
-            for (uint32_t i = 0; i < 2; ++i) {
-                uint32_t v = ev[e][i];
-                if (!is_vertex_added[v]) {
-                    m_h_patches_ltog_v[patch_id].push_back(v);
-                }
-            }
-        }
+        assert(m_patcher->get_edge_patch_id(e) != patch_id || is_edge_added[e]);
     }
-
-    // add vertices owned by this patch
     for (uint32_t v = 0; v < m_num_vertices; ++v) {
-        // if the edge is owned by this patch but it was not added yet
-        if (m_patcher->get_vertex_patch_id(v) == patch_id &&
-            !is_vertex_added[v]) {
-            m_h_patches_ltog_v[patch_id].push_back(v);
-        }
+        assert(m_patcher->get_vertex_patch_id(v) != patch_id ||
+               is_vertex_added[v]);
     }
+#endif
 
     m_h_num_owned_f[patch_id] = create_unique_mapping(
         m_h_patches_ltog_f[patch_id], m_patcher->get_face_patch());
