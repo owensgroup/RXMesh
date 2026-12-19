@@ -4,7 +4,7 @@
 
 #include "rxmesh/util/macros.h"
 
-#if defined(__CUDACC__)
+#if defined(__CUDACC__) || defined(__HIPCC__)
 #include "rxmesh/kernels/util.cuh"
 #endif
 
@@ -28,7 +28,7 @@ struct PatchLock
      */
     __device__ bool acquire_lock(uint32_t id)
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         int attempt = 0;
         while (::atomicCAS(lock, FREE, LOCKED) == LOCKED) {
             __threadfence();
@@ -55,7 +55,7 @@ struct PatchLock
      */
     __device__ void release_lock()
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         atomicExch(spin, INVALID32);
         atomicExch(lock, FREE);
         __threadfence();
@@ -67,7 +67,7 @@ struct PatchLock
      */
     __device__ bool is_locked() const
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         return atomic_read(lock) == LOCKED;
 #else
         return false;

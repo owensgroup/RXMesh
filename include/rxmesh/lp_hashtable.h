@@ -17,7 +17,7 @@
 
 #pragma once
 
-#if defined(__CUDACC__)
+#if defined(__CUDACC__) || defined(__HIPCC__)
 #include "rxmesh/kernels/loader.cuh"
 #include "rxmesh/kernels/util.cuh"
 #endif
@@ -93,7 +93,7 @@ struct LPHashTable
     template <uint32_t blockThreads>
     __device__ void clear()
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         assert(m_is_on_device);
         for (uint32_t i = threadIdx.x; i < m_capacity; i += blockThreads) {
             m_table[i].m_pair = INVALID32;
@@ -188,7 +188,7 @@ struct LPHashTable
         bool    with_wait,
         LPPair* s_stash = nullptr) const
     {
-#if defined(__CUDACC__)
+#if defined(__CUDACC__) || defined(__HIPCC__)
         if (s_stash != nullptr) {
             detail::load_async(m_stash, stash_size, s_stash, false);
         }
@@ -208,7 +208,7 @@ struct LPHashTable
     __device__ void write_to_global_memory(const LPPair* s_table,
                                            const LPPair* s_stash)
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         if (s_stash != nullptr) {
             detail::store<blockSize>(s_stash, stash_size, m_stash);
         }
@@ -229,7 +229,7 @@ struct LPHashTable
                                     volatile LPPair* table = nullptr,
                                     volatile LPPair* stash = nullptr)
     {
-#ifndef __CUDA_ARCH__
+#if !defined(__CUDA_ARCH__) && !defined(__HIP_DEVICE_COMPILE__)
         assert(stash == nullptr);
         assert(table == nullptr);
 #endif
@@ -239,7 +239,7 @@ struct LPHashTable
 
         do {
             const auto input_key = pair.key();
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
             if (table != nullptr) {
                 pair.m_pair =
                     ::atomicExch((uint32_t*)table + bucket_id, pair.m_pair);
@@ -282,7 +282,7 @@ struct LPHashTable
 
         const auto input_key = pair.key();
 
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         for (uint8_t i = 0; i < stash_size; ++i) {
             LPPair prv;
             if (stash != nullptr) {
@@ -399,7 +399,7 @@ struct LPHashTable
          const LPPair*               table = nullptr,
          const LPPair*               stash = nullptr) const
     {
-#ifndef __CUDA_ARCH__
+#if !defined(__CUDA_ARCH__) && !defined(__HIP_DEVICE_COMPILE__)
         assert(stash == nullptr);
         assert(table == nullptr);
 #endif
@@ -413,7 +413,7 @@ struct LPHashTable
             if (table != nullptr) {
                 found = table[bucket_id];
             } else {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
                 uint32_t* ptr =
                     reinterpret_cast<uint32_t*>(m_table + bucket_id);
                 found = LPPair(atomic_read(ptr));

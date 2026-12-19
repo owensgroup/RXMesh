@@ -33,7 +33,7 @@ struct PatchScheduler
      */
     __device__ bool push(const uint32_t pid)
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
 #ifdef PROCESS_SINGLE_PATCH
         return true;
 #else
@@ -72,7 +72,7 @@ struct PatchScheduler
      */
     __device__ uint32_t pop()
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
 #ifdef PROCESS_SINGLE_PATCH
         return blockIdx.x;
 #else
@@ -125,7 +125,7 @@ struct PatchScheduler
      */
     __host__ __device__ int size(cudaStream_t stream = NULL) const
     {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
         return count[0];
 #else
         int h_count = 0;

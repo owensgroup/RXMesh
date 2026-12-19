@@ -29,7 +29,7 @@ __global__ void identify_triangle_boundary_vertices(
         }
     };
 
-    query.dispatch<Op::EF>(block, shrd_alloc, boundary_edges);
+    query.template dispatch<Op::EF>(block, shrd_alloc, boundary_edges);
 
     block.sync();
 
@@ -41,7 +41,7 @@ __global__ void identify_triangle_boundary_vertices(
         }
     };
 
-    query.dispatch<Op::EV>(block, shrd_alloc, boundary_vertices);
+    query.template dispatch<Op::EV>(block, shrd_alloc, boundary_vertices);
 }
 
 template <uint32_t blockThreads, typename T>
@@ -64,7 +64,7 @@ __global__ void identify_tet_boundary_vertices(const Context      context,
         }
     };
 
-    query.dispatch<Op::FT>(block, shrd_alloc, boundary_faces);
+    query.template dispatch<Op::FT>(block, shrd_alloc, boundary_faces);
 
     block.sync();
 
@@ -76,7 +76,7 @@ __global__ void identify_tet_boundary_vertices(const Context      context,
         }
     };
 
-    query.dispatch<Op::FV>(block, shrd_alloc, boundary_vertices);
+    query.template dispatch<Op::FV>(block, shrd_alloc, boundary_vertices);
 }
 }  // namespace detail
 
